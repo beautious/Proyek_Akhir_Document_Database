@@ -1,0 +1,6 @@
+dataset,jumlah_baris,jumlah_kolom,encoding,duplikasi_internal,total_nilai_kosong
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,28587,16,utf-8,0,98376
+dataset-tickets-german_normalized.csv,2125,5,utf-8,0,0
+dataset-tickets-german_normalized_50_5_2.csv,13178,5,utf-8,0,0
+dataset-tickets-multi-lang-4-20k.csv,20000,15,utf-8,0,56870
+dataset-tickets-multi-lang3-4k.csv,4000,17,utf-8,0,13611

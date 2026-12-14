@@ -1,0 +1,17 @@
+kolom,tipe_data,jumlah_unik,jumlah_kosong,kategori
+subject,str,24749,3838,Teks bebas
+body,str,28587,0,Teks bebas
+answer,str,28580,7,Teks bebas
+type,str,4,0,Kategorikal
+queue,str,10,0,Kategorikal
+priority,str,3,0,Kategorikal
+language,str,2,0,Kategorikal
+version,int64,3,0,Kategorikal
+tag_1,str,116,0,Tag
+tag_2,str,256,13,Tag
+tag_3,str,392,136,Tag
+tag_4,str,554,3058,Tag
+tag_5,str,602,14042,Tag
+tag_6,str,575,22713,Tag
+tag_7,str,427,26547,Tag
+tag_8,str,224,28022,Tag

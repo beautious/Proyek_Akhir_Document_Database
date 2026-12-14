@@ -1,0 +1,17 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# VS Code settings
+.vscode/
+
+# Raw and processed datasets
+dataset/raw/*
+dataset/processed/*

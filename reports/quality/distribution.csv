@@ -1,0 +1,105 @@
+dataset,kolom,kategori,jumlah
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,language,en,16338
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,language,de,12249
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,priority,medium,11515
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,priority,high,11178
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,priority,low,5894
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,type,Incident,11466
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,type,Request,8187
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,type,Problem,6012
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,type,Change,2922
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,Technical Support,8362
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,Product Support,5252
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,Customer Service,4268
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,IT Support,3433
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,Billing and Payments,2788
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,Returns and Exchanges,1437
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,Service Outages and Maintenance,1148
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,Sales and Pre-Sales,918
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,Human Resources,576
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,queue,General Inquiry,405
+dataset-tickets-german_normalized.csv,language,de,2125
+dataset-tickets-german_normalized.csv,priority,medium,883
+dataset-tickets-german_normalized.csv,priority,low,667
+dataset-tickets-german_normalized.csv,priority,high,575
+dataset-tickets-german_normalized.csv,queue,Data Analytics & Reporting,240
+dataset-tickets-german_normalized.csv,queue,Partner & Vendor Coordination,236
+dataset-tickets-german_normalized.csv,queue,Release Management,231
+dataset-tickets-german_normalized.csv,queue,Network Infrastructure,228
+dataset-tickets-german_normalized.csv,queue,Legal & Compliance Requests,220
+dataset-tickets-german_normalized.csv,queue,Account & Billing Management,218
+dataset-tickets-german_normalized.csv,queue,Security Operations,214
+dataset-tickets-german_normalized.csv,queue,User Experience & Design Feedback,187
+dataset-tickets-german_normalized.csv,queue,Customer Onboarding,181
+dataset-tickets-german_normalized.csv,queue,Software Development,170
+dataset-tickets-german_normalized_50_5_2.csv,language,de,13178
+dataset-tickets-german_normalized_50_5_2.csv,priority,medium,3719
+dataset-tickets-german_normalized_50_5_2.csv,priority,high,2946
+dataset-tickets-german_normalized_50_5_2.csv,priority,low,2816
+dataset-tickets-german_normalized_50_5_2.csv,priority,critical,1914
+dataset-tickets-german_normalized_50_5_2.csv,priority,very_low,1783
+dataset-tickets-german_normalized_50_5_2.csv,queue,Pets & Animals/Pet Services,386
+dataset-tickets-german_normalized_50_5_2.csv,queue,News,383
+dataset-tickets-german_normalized_50_5_2.csv,queue,IT & Technology/Security Operations,365
+dataset-tickets-german_normalized_50_5_2.csv,queue,Autos & Vehicles/Sales,364
+dataset-tickets-german_normalized_50_5_2.csv,queue,Health/Medical Services,362
+dataset-tickets-german_normalized_50_5_2.csv,queue,Home & Garden/Home Improvement,361
+dataset-tickets-german_normalized_50_5_2.csv,queue,Pets & Animals/Veterinary Care,356
+dataset-tickets-german_normalized_50_5_2.csv,queue,Health/Mental Health,347
+dataset-tickets-german_normalized_50_5_2.csv,queue,Business & Industrial/Manufacturing,346
+dataset-tickets-german_normalized_50_5_2.csv,queue,Online Communities/Forums,343
+dataset-tickets-german_normalized_50_5_2.csv,queue,Shopping/E-commerce,341
+dataset-tickets-german_normalized_50_5_2.csv,queue,Food & Drink/Groceries,332
+dataset-tickets-german_normalized_50_5_2.csv,queue,Travel & Transportation/Land Travel,331
+dataset-tickets-german_normalized_50_5_2.csv,queue,Jobs & Education/Online Courses,329
+dataset-tickets-german_normalized_50_5_2.csv,queue,Finance/Investments,327
+dataset-tickets-multi-lang-4-20k.csv,language,en,11923
+dataset-tickets-multi-lang-4-20k.csv,language,de,8077
+dataset-tickets-multi-lang-4-20k.csv,priority,medium,8144
+dataset-tickets-multi-lang-4-20k.csv,priority,high,7801
+dataset-tickets-multi-lang-4-20k.csv,priority,low,4055
+dataset-tickets-multi-lang-4-20k.csv,type,Incident,7978
+dataset-tickets-multi-lang-4-20k.csv,type,Request,5763
+dataset-tickets-multi-lang-4-20k.csv,type,Problem,4184
+dataset-tickets-multi-lang-4-20k.csv,type,Change,2075
+dataset-tickets-multi-lang-4-20k.csv,queue,Technical Support,5824
+dataset-tickets-multi-lang-4-20k.csv,queue,Product Support,3708
+dataset-tickets-multi-lang-4-20k.csv,queue,Customer Service,3152
+dataset-tickets-multi-lang-4-20k.csv,queue,IT Support,2292
+dataset-tickets-multi-lang-4-20k.csv,queue,Billing and Payments,2086
+dataset-tickets-multi-lang-4-20k.csv,queue,Returns and Exchanges,1001
+dataset-tickets-multi-lang-4-20k.csv,queue,Service Outages and Maintenance,764
+dataset-tickets-multi-lang-4-20k.csv,queue,Sales and Pre-Sales,572
+dataset-tickets-multi-lang-4-20k.csv,queue,Human Resources,338
+dataset-tickets-multi-lang-4-20k.csv,queue,General Inquiry,263
+dataset-tickets-multi-lang3-4k.csv,language,en,1391
+dataset-tickets-multi-lang3-4k.csv,language,de,848
+dataset-tickets-multi-lang3-4k.csv,language,es,812
+dataset-tickets-multi-lang3-4k.csv,language,fr,476
+dataset-tickets-multi-lang3-4k.csv,language,pt,473
+dataset-tickets-multi-lang3-4k.csv,priority,high,1649
+dataset-tickets-multi-lang3-4k.csv,priority,medium,1603
+dataset-tickets-multi-lang3-4k.csv,priority,low,748
+dataset-tickets-multi-lang3-4k.csv,type,Incident,1608
+dataset-tickets-multi-lang3-4k.csv,type,Request,1097
+dataset-tickets-multi-lang3-4k.csv,type,Problem,853
+dataset-tickets-multi-lang3-4k.csv,type,Change,442
+dataset-tickets-multi-lang3-4k.csv,queue,Technical Support,1317
+dataset-tickets-multi-lang3-4k.csv,queue,Product Support,690
+dataset-tickets-multi-lang3-4k.csv,queue,Customer Service,627
+dataset-tickets-multi-lang3-4k.csv,queue,IT Support,445
+dataset-tickets-multi-lang3-4k.csv,queue,Billing and Payments,338
+dataset-tickets-multi-lang3-4k.csv,queue,Returns and Exchanges,197
+dataset-tickets-multi-lang3-4k.csv,queue,Service Outages and Maintenance,141
+dataset-tickets-multi-lang3-4k.csv,queue,Sales and Pre-Sales,137
+dataset-tickets-multi-lang3-4k.csv,queue,General Inquiry,55
+dataset-tickets-multi-lang3-4k.csv,queue,Human Resources,53
+dataset-tickets-multi-lang3-4k.csv,business_type,IT Services,1716
+dataset-tickets-multi-lang3-4k.csv,business_type,Tech Online Store,1395
+dataset-tickets-multi-lang3-4k.csv,business_type,IT Consulting Firm,391
+dataset-tickets-multi-lang3-4k.csv,business_type,Software Development Company,311
+dataset-tickets-multi-lang3-4k.csv,business_type,Online Store,171
+dataset-tickets-multi-lang3-4k.csv,business_type,IT Consulting Service,7
+dataset-tickets-multi-lang3-4k.csv,business_type,Pit Services,5
+dataset-tickets-multi-lang3-4k.csv,business_type,Adobe Photoshop 2024,2
+dataset-tickets-multi-lang3-4k.csv,business_type,_IT_Services_,2

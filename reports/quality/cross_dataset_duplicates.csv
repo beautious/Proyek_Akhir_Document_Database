@@ -1,0 +1,11 @@
+dataset_1,dataset_2,jumlah_kolom_dibandingkan,kandidat_baris_sama
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,dataset-tickets-german_normalized.csv,5,0
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,dataset-tickets-german_normalized_50_5_2.csv,5,0
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,dataset-tickets-multi-lang-4-20k.csv,15,8246
+aa_dataset-tickets-multi-lang-5-2-50-version.csv,dataset-tickets-multi-lang3-4k.csv,15,0
+dataset-tickets-german_normalized.csv,dataset-tickets-german_normalized_50_5_2.csv,5,0
+dataset-tickets-german_normalized.csv,dataset-tickets-multi-lang-4-20k.csv,5,0
+dataset-tickets-german_normalized.csv,dataset-tickets-multi-lang3-4k.csv,5,0
+dataset-tickets-german_normalized_50_5_2.csv,dataset-tickets-multi-lang-4-20k.csv,5,0
+dataset-tickets-german_normalized_50_5_2.csv,dataset-tickets-multi-lang3-4k.csv,5,0
+dataset-tickets-multi-lang-4-20k.csv,dataset-tickets-multi-lang3-4k.csv,15,0
