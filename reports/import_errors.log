@@ -1,0 +1,12 @@
+LOG KESALAHAN IMPOR MONGODB
+Waktu proses : 2026-12-15T07:32:21
+File input   : C:\Users\fiska\OneDrive\Desktop\Proyek_Akhir_Document_Database\dataset\processed\tickets.jsonl
+Database     : document_database.tickets
+-----------------------------------------------------------------
+-----------------------------------------------------------------
+Baris dibaca        : 28587
+Berhasil diproses   : 28587
+Gagal (JSON)        : 0
+Gagal (struktur)    : 0
+Gagal (penulisan)   : 0
+Tidak ada kesalahan.
