@@ -83,7 +83,6 @@ Proyek_Akhir_Document_Database/
 │       └── dataset-tickets-multi-lang3-4k.csv
 │
 ├── documentation/
-│   ├── README.md
 │   └── schema_design.md
 │
 ├── reports/
@@ -109,6 +108,7 @@ Proyek_Akhir_Document_Database/
 │   ├── transform_data.py
 │   └── validate_jsonl.py
 │
+├── README.md
 └── requirements.txt
 ```
 
