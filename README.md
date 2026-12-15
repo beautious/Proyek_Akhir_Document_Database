@@ -17,6 +17,7 @@ Database yang digunakan bernama `document_database`, dengan collection `tickets`
 | Pembuat | Tobias Bueck |
 | Platform | Kaggle |
 | Versi Dataset | Version 14 |
+| Tanggal Akses | 14 Desember 2026 |
 | Format Sumber | CSV |
 | File Utama | `aa_dataset-tickets-multi-lang-5-2-50-version.csv` |
 | Jumlah Data | 28.587 baris |
@@ -40,7 +41,7 @@ Customer IT Support - Multilingual Ticket Dataset by Tobias Bueck, obtained from
 
 1. Membuka halaman dataset melalui tautan Kaggle yang telah dicantumkan.
 2. Login ke akun Kaggle.
-3. Mengunduh dataset melalui tombol Download.
+3. Mengunduh dataset melalui tombol Download pada 14 Desember 2026.
 4. Mengekstrak file hasil unduhan.
 5. Menempatkan file CSV utama ke dalam folder `dataset/raw/` pada direktori proyek.
 
@@ -53,12 +54,12 @@ Dataset bersifat sintetis sehingga tidak sepenuhnya merepresentasikan kondisi la
 Teknologi dan perangkat yang digunakan dalam proyek ini meliputi:
 
 - Python
-- MongoDB
+- MongoDB Server 8.3.11
 - MongoDB Compass
 - MongoDB Shell (mongosh)
 - Visual Studio Code
-- Pandas
-- PyMongo
+- Pandas 3.1.2
+- PyMongo 4.20.3
 - CSV
 - JSON dan JSONL
 
@@ -86,6 +87,7 @@ Proyek_Akhir_Document_Database/
 │   └── schema_design.md
 │
 ├── reports/
+│   ├── import_errors.log
 │   └── quality/
 │       ├── cross_dataset_duplicates.csv
 │       ├── distribution.csv
@@ -161,6 +163,8 @@ Kolom yang diperiksa:
 - `answer`
 
 Kandidat informasi pribadi dicatat tanpa menampilkan isi teks aslinya. Proses penyamaran dilakukan saat transformasi data menggunakan pola *regular expression*.
+
+Hasil pemeriksaan pada file utama menemukan 83 kandidat nomor telepon (82 pada `answer` dan 1 pada `body`) dan tidak ada kandidat email. Seluruh kandidat disamarkan, dan pemeriksaan ulang pada file JSONL menunjukkan 0 email dan 0 nomor telepon yang belum disamarkan.
 
 Script yang digunakan:
 
@@ -243,7 +247,47 @@ Database yang digunakan:
 - Database: `document_database`
 - Collection: `tickets`
 
-Hasil import menunjukkan bahwa proses berhasil dan collection berisi **28.587 dokumen**.
+Import dilakukan per batch (1.000 dokumen) menggunakan `ReplaceOne` dengan `upsert`, dan indeks unik pada `source_dataset` dan `source_row_id` digunakan untuk mencegah duplikasi.
+
+Kesalahan selama import dicatat ke file `reports/import_errors.log` beserta nomor barisnya, dan proses tetap berlanjut ke baris berikutnya. Jenis kesalahan yang dicatat:
+
+- `[JSON]`: baris bukan JSON yang valid.
+- `[STRUKTUR]`: field wajib `source_dataset` atau `source_row_id` tidak ada.
+- `[PENULISAN]`: dokumen ditolak MongoDB saat penulisan.
+
+Hasil import menunjukkan bahwa proses berhasil tanpa kesalahan (28.587 dokumen baru, 0 gagal) dan collection berisi **28.587 dokumen**.
+
+### 5.7 Pengujian Pencatatan Kesalahan
+
+Pencatatan kesalahan diuji menggunakan file `dataset/processed/uji_error.jsonl` yang berisi tiga baris: satu baris valid, satu baris bukan JSON, dan satu baris tanpa `source_row_id`.
+
+```text
+{"source_dataset":"uji","source_row_id":1,"subject":"Baris valid"}
+{ini bukan json valid
+{"source_dataset":"uji","subject":"Tanpa source_row_id"}
+```
+
+File tersebut diimport menggunakan perintah:
+
+```bash
+python scripts/import_to_mongodb.py dataset/processed/uji_error.jsonl
+```
+
+Hasil pengujian:
+
+- Baris dibaca: 3
+- Dokumen baru: 1
+- Gagal JSON: 1
+- Gagal struktur: 1
+
+Isi `reports/import_errors.log`:
+
+```text
+[JSON] baris 2: Expecting property name enclosed in double quotes (kolom 2)
+[STRUKTUR] baris 3: field wajib tidak ada: source_row_id
+```
+
+Dokumen uji kemudian dihapus menggunakan `db.tickets.deleteMany({source_dataset: "uji"})`, dan import utama dijalankan kembali. File `uji_error.jsonl` hanya digunakan untuk pengujian dan tidak disimpan pada repository.
 
 ## 6. Rancangan Struktur Dokumen MongoDB
 
@@ -282,7 +326,7 @@ Berikut merupakan ilustrasi struktur dokumen pada collection `tickets`:
   "queue": "Technical Support",
   "priority": "high",
   "language": "en",
-  "version": 1,
+  "version": 51,
   "tags": [
     "Security",
     "Outage",
@@ -296,7 +340,7 @@ Berikut merupakan ilustrasi struktur dokumen pada collection `tickets`:
 }
 ```
 
-Contoh tersebut merupakan ilustrasi struktur dokumen, bukan salinan lengkap dari satu tiket tertentu. Nilai field `version` pada setiap dokumen mengikuti data sumber.
+Contoh tersebut merupakan ilustrasi struktur dokumen, bukan salinan lengkap dari satu tiket tertentu. Nilai field `version` pada setiap dokumen mengikuti data sumber dan berbeda dengan versi dataset pada Kaggle (Version 14).
 
 ### 6.2 Keputusan Desain Dokumen
 
@@ -310,6 +354,8 @@ Alasannya:
 - Pengambilan data tiket tidak memerlukan penggabungan collection lain.
 
 Tidak digunakan relasi reference antardokumen karena struktur data yang diimplementasikan tidak memerlukan hubungan antarcollection.
+
+Konsekuensinya, nilai kategori seperti `queue` tersimpan berulang pada banyak dokumen. Hal ini dapat diterima karena jumlah nilainya sedikit dan datanya tidak sering berubah.
 
 Dokumentasi struktur, keputusan desain, contoh dokumen, dan diagram model dapat dilihat pada `documentation/schema_design.md`.
 
@@ -325,7 +371,7 @@ Menambahkan dokumen tiket baru menggunakan `insertOne()`.
 
 ### 7.2 Read
 
-Mengambil dokumen menggunakan `find()` dan `findOne()`.
+Mengambil dokumen menggunakan `find()`.
 
 ### 7.3 Update
 
@@ -335,9 +381,9 @@ Mengubah nilai field dokumen menggunakan `updateOne()` dan operator `$set`.
 
 Menghapus dokumen menggunakan `deleteOne()`.
 
-Pengujian CRUD dilakukan menggunakan dokumen percobaan dengan `source_row_id` bernilai `TEST001`.
+Pengujian CRUD dilakukan menggunakan dokumen percobaan dengan `source_dataset` bernilai `recovery_test` dan `source_row_id` bernilai `TEST001`.
 
-Hasil pengujian menunjukkan operasi insert, pencarian, update, dan delete berhasil. Dokumen percobaan juga berhasil dihapus setelah pengujian selesai.
+Hasil pengujian menunjukkan operasi insert, pencarian, update, dan delete berhasil. Dokumen percobaan juga berhasil dihapus setelah pengujian selesai, sehingga jumlah dokumen kembali menjadi 28.587.
 
 ## 8. Rancangan Endpoint API
 
@@ -363,21 +409,21 @@ Rancangan endpoint tersebut disesuaikan dengan operasi CRUD dan aggregation yang
 
 Query dilakukan untuk mengambil dokumen berdasarkan kondisi tertentu.
 
-Beberapa operator yang diterapkan:
+Beberapa operator yang diterapkan, beserta jumlah dokumen hasilnya (dihitung menggunakan `countDocuments()`):
 
-| Operator | Fungsi |
-|---|---|
-| `$and` | Memenuhi seluruh kondisi |
-| `$or` | Memenuhi salah satu kondisi |
-| `$ne` | Nilai tidak sama dengan kondisi |
-| `$in` | Nilai termasuk dalam daftar |
-| `$lte` | Nilai kurang dari atau sama dengan |
-| `$exists` | Memeriksa keberadaan field |
-| `$regex` | Pencarian berdasarkan pola teks |
-| `$not` | Membalik kondisi pencarian |
-| `$size` | Mencari array berdasarkan jumlah elemen |
-| `$all` | Memastikan array memiliki seluruh nilai tertentu |
-| `$elemMatch` | Mencari elemen array berdasarkan kondisi |
+| Operator | Fungsi | Query | Hasil |
+|---|---|---|---:|
+| `$and` | Memenuhi seluruh kondisi | `priority: "high"` dan `language: "en"` | 6.346 |
+| `$or` | Memenuhi salah satu kondisi | `priority: "high"` atau `language: "en"` | 21.170 |
+| `$ne` | Nilai tidak sama dengan kondisi | `priority` tidak sama dengan `"low"` | 22.693 |
+| `$in` | Nilai termasuk dalam daftar | `priority` termasuk `["high", "medium"]` | 22.693 |
+| `$lte` | Nilai kurang dari atau sama dengan | `version` kurang dari atau sama dengan 51 | 869 |
+| `$exists` | Memeriksa keberadaan field | `subject` ada | 28.587 |
+| `$regex` | Pencarian berdasarkan pola teks | `subject` memuat "account" | 98 |
+| `$not` | Membalik kondisi pencarian | `priority` bukan `"low"` | 22.693 |
+| `$size` | Mencari array berdasarkan jumlah elemen | `tags` tepat 3 elemen | 2.922 |
+| `$all` | Memastikan array memiliki seluruh nilai tertentu | `tags` memuat "Product" dan "Feature" | 1.703 |
+| `$elemMatch` | Mencari elemen array berdasarkan kondisi | `tags` memiliki elemen "Security" | 7.038 |
 
 Selain itu, projection digunakan untuk membatasi field yang ditampilkan agar hasil query lebih terarah.
 
@@ -452,7 +498,18 @@ Berdasarkan hasil aggregation, Technical Support menjadi antrean layanan dengan 
 
 Index digunakan untuk membantu MongoDB menemukan dokumen tanpa harus memeriksa seluruh dokumen dalam collection.
 
-Pengujian dilakukan dengan membandingkan query sebelum dan sesudah pembuatan index pada field `priority`.
+Pengujian dilakukan dengan membandingkan tiga konfigurasi pada dua query. Setiap query diukur lima kali menggunakan `explain("executionStats")`, dan waktu eksekusi yang dilaporkan adalah median dari lima pengukuran.
+
+Query yang digunakan:
+
+- Query 1: `{priority: "high"}` (11.178 dokumen)
+- Query 2: `{queue: "Technical Support", priority: "high"}` (4.900 dokumen)
+
+Konfigurasi yang dibandingkan:
+
+- A: tanpa index tambahan
+- B: index `priority_1`
+- C: index `queue_1_priority_1`
 
 ### 11.1 Sebelum Index
 
@@ -461,7 +518,7 @@ Query yang digunakan:
 ```javascript
 db.tickets.find({
   priority: "high"
-}).explain("executionStats")
+}).hint({ $natural: 1 }).explain("executionStats")
 ```
 
 Hasil pengujian:
@@ -469,7 +526,7 @@ Hasil pengujian:
 - Winning plan: `COLLSCAN`
 - Dokumen ditemukan: 11.178
 - Dokumen diperiksa: 28.587
-- Waktu eksekusi: 30 ms
+- Waktu eksekusi (median): 37 ms
 
 ### 11.2 Pembuatan Index
 
@@ -479,18 +536,23 @@ Index dibuat menggunakan perintah:
 db.tickets.createIndex({
   priority: 1
 })
+
+db.tickets.createIndex({
+  queue: 1,
+  priority: 1
+})
 ```
 
-Index yang terbentuk bernama `priority_1`.
+Index yang terbentuk bernama `priority_1` dan `queue_1_priority_1`.
 
 ### 11.3 Sesudah Index
 
-Query yang digunakan:
+Query 1 dengan index `priority_1`:
 
 ```javascript
 db.tickets.find({
   priority: "high"
-}).explain("executionStats")
+}).hint({ priority: 1 }).explain("executionStats")
 ```
 
 Hasil pengujian:
@@ -500,25 +562,54 @@ Hasil pengujian:
 - Dokumen ditemukan: 11.178
 - Dokumen diperiksa: 11.178
 - Key diperiksa: 11.178
-- Waktu eksekusi: 14 ms
+- Waktu eksekusi (median): 35 ms
+
+Query 2 dengan index `queue_1_priority_1`:
+
+```javascript
+db.tickets.find({
+  queue: "Technical Support",
+  priority: "high"
+}).hint({ queue: 1, priority: 1 }).explain("executionStats")
+```
+
+Hasil pengujian:
+
+- Dokumen ditemukan: 4.900
+- Dokumen diperiksa: 4.900
+- Key diperiksa: 4.900
+- Waktu eksekusi (median): 11 ms
 
 ### 11.4 Perbandingan Hasil
 
-| Parameter | Sebelum Index | Sesudah Index |
+Query 1 (`priority: "high"`):
+
+| Parameter | Tanpa Index | Index `priority_1` |
 |---|---:|---:|
 | Winning Plan | COLLSCAN | IXSCAN + FETCH |
 | Dokumen Ditemukan | 11.178 | 11.178 |
 | Dokumen Diperiksa | 28.587 | 11.178 |
 | Key Diperiksa | 0 | 11.178 |
-| Waktu Eksekusi | 30 ms | 14 ms |
+| Waktu Eksekusi (median) | 37 ms | 35 ms |
 
-Berdasarkan pengujian, penggunaan index mengubah proses pencarian dari `COLLSCAN` menjadi `IXSCAN`. Jumlah dokumen yang diperiksa juga berkurang.
+Query 2 (`queue: "Technical Support"` dan `priority: "high"`):
 
-Waktu eksekusi pada pengujian tersebut turun dari 30 ms menjadi 14 ms. Nilai waktu eksekusi dapat berubah bergantung pada kondisi perangkat, cache, dan beban sistem.
+| Parameter | Tanpa Index | Index `priority_1` | Index `queue_1_priority_1` |
+|---|---:|---:|---:|
+| Dokumen Ditemukan | 4.900 | 4.900 | 4.900 |
+| Dokumen Diperiksa | 28.587 | 11.178 | 4.900 |
+| Key Diperiksa | 0 | 11.178 | 4.900 |
+| Waktu Eksekusi (median) | 55 ms | 36 ms | 11 ms |
+
+Berdasarkan pengujian, index `priority_1` mengubah proses pencarian dari `COLLSCAN` menjadi `IXSCAN` dan mengurangi jumlah dokumen yang diperiksa, tetapi waktu eksekusinya hampir sama (37 ms menjadi 35 ms) karena nilai `high` cocok dengan sekitar 39% dokumen.
+
+Compound index `queue_1_priority_1` memberikan hasil terbaik pada query dua field. Waktu eksekusi turun dari 55 ms menjadi 11 ms, dan jumlah dokumen yang diperiksa sama dengan jumlah dokumen yang ditemukan (4.900).
+
+Nilai waktu eksekusi dapat berubah bergantung pada kondisi perangkat, cache, dan beban sistem. Karena itu, jumlah key dan dokumen yang diperiksa dijadikan acuan utama selain waktu eksekusi.
 
 ## 12. Pengujian Nilai Kosong
 
-Pemeriksaan nilai kosong dilakukan pada field `subject`.
+Pemeriksaan nilai kosong dilakukan pada field `subject`, `answer`, dan `tags`.
 
 Hasil pengujian:
 
@@ -527,8 +618,14 @@ Hasil pengujian:
 | Nilai null | `{subject: null}` | 3.838 |
 | String kosong | `{subject: ""}` | 0 |
 | Field tidak tersedia | `{subject: {$exists: false}}` | 0 |
+| Field `subject` ada | `{subject: {$exists: true}}` | 28.587 |
+| Nilai null pada `answer` | `{answer: null}` | 7 |
+| Array `tags` kosong | `{tags: {$size: 0}}` | 0 |
+| `subject` null dan bahasa Jerman | `{subject: null, language: "de"}` | 1.231 |
 
 Hasil tersebut menunjukkan bahwa terdapat 3.838 dokumen yang memenuhi pencarian `subject: null`, tidak ditemukan string kosong, dan seluruh dokumen memiliki field `subject`.
+
+Operator `$exists: true` tidak menyaring nilai `null`, sehingga menghasilkan seluruh dokumen (28.587). Jumlah `subject` null (3.838) dan `answer` null (7) sama dengan hasil pemeriksaan pada file CSV.
 
 ## 13. Keamanan dan Privasi Data
 
@@ -537,7 +634,7 @@ Pengolahan data memperhatikan aspek privasi dengan melakukan pemeriksaan kandida
 Langkah yang dilakukan:
 
 - Memeriksa pola email dan nomor telepon.
-- Menyamarkan kandidat informasi pribadi saat transformasi.
+- Menyamarkan kandidat informasi pribadi saat transformasi (83 kandidat nomor telepon pada file utama, tanpa email).
 - Tidak mencetak isi teks sensitif dalam laporan pemeriksaan.
 - Menyimpan ringkasan temuan privasi tanpa menampilkan nilai aslinya.
 
@@ -549,10 +646,12 @@ Beberapa keterbatasan dalam proyek ini adalah:
 
 1. Dataset bersifat sintetis sehingga hasil analisis tidak dapat langsung digeneralisasikan ke kondisi layanan pelanggan nyata.
 2. Pemeriksaan privasi menggunakan pola email dan nomor telepon sehingga belum tentu dapat mendeteksi seluruh bentuk informasi pribadi.
-3. Pengukuran waktu query dapat berubah bergantung pada kondisi perangkat, cache, dan beban sistem.
-4. Index tambahan dapat meningkatkan kebutuhan penyimpanan dan biaya saat proses penulisan data.
+3. Pengukuran waktu query dilakukan lima kali pada satu komputer dan dapat berubah bergantung pada kondisi perangkat, cache, dan beban sistem.
+4. Index tambahan dapat meningkatkan kebutuhan penyimpanan dan biaya saat proses penulisan data. Biaya tersebut tidak diukur pada proyek ini.
 5. Proyek berfokus pada pengolahan dan pengelolaan dokumen MongoDB, bukan pembangunan sistem layanan pelanggan secara penuh.
 6. Rancangan endpoint API masih bersifat konseptual dan belum diimplementasikan sebagai aplikasi.
+7. Teks pada `body` dan `answer` belum dinormalkan, misalnya urutan `\n` tampil sebagai teks biasa dan sebagian teks terpotong dari sumbernya.
+8. Proses pengolahan sempat diulang dari awal karena data hilang. Hasil akhir diverifikasi dengan jumlah dokumen (28.587) dan angka pemeriksaan kualitas yang sama dengan hasil pada file CSV.
 
 ## 15. Cara Menjalankan Proyek
 
@@ -609,14 +708,20 @@ python scripts/test_connection.py
 python scripts/import_to_mongodb.py
 ```
 
+Hasil import dan kesalahan (jika ada) dicatat pada `reports/import_errors.log`. Script import juga dapat dijalankan dengan file lain, misalnya untuk pengujian pencatatan kesalahan:
+
+```powershell
+python scripts/import_to_mongodb.py dataset/processed/uji_error.jsonl
+```
+
 Setelah import selesai, database `document_database` dan collection `tickets` dapat diperiksa melalui MongoDB Shell atau MongoDB Compass.
 
 ## 16. Kesimpulan
 
 Proyek ini berhasil menerapkan pengelolaan basis data dokumen menggunakan MongoDB dengan dataset tiket layanan pelanggan multibahasa.
 
-Dataset CSV berhasil diperiksa, ditransformasikan ke format JSONL, divalidasi, dan diimpor ke collection `tickets` sebanyak 28.587 dokumen.
+Dataset CSV berhasil diperiksa, ditransformasikan ke format JSONL, divalidasi, dan diimpor ke collection `tickets` sebanyak 28.587 dokumen tanpa kegagalan, dengan pencatatan kesalahan yang terbukti bekerja pada file uji.
 
-Implementasi juga mencakup operasi CRUD, query menggunakan berbagai operator MongoDB, aggregation untuk mengetahui distribusi data, pengujian nilai kosong, serta perbandingan performa query sebelum dan sesudah penggunaan index.
+Implementasi juga mencakup operasi CRUD, query menggunakan berbagai operator MongoDB, aggregation untuk mengetahui distribusi data, pengujian nilai kosong, serta perbandingan performa query pada tiga konfigurasi index. Compound index `queue_1_priority_1` mempercepat query dua field dari 55 ms menjadi 11 ms, sedangkan index `priority_1` hampir tidak berpengaruh pada waktu query satu field.
 
 Melalui proyek ini, dapat dipahami bagaimana struktur dokumen, embedded document, array, indexing, dan aggregation diterapkan untuk mengelola data menggunakan pendekatan Document Database.
